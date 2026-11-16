@@ -4198,7 +4198,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'ARCHER: 75'
+  m_text: 'ARCHER: 50'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4955,6 +4955,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaseScript
   <maxHealth>k__BackingField: 100
   healthBarTemplate: {fileID: 5173252961103699624, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
+  healthBarHeight: 1
+  healthBarScale: 2
+  invulnerable: 0
 --- !u!208 &1259935346
 NavMeshObstacle:
   m_ObjectHideFlags: 0
@@ -8430,7 +8433,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'ARCHER: 75'
+  m_text: 'ARCHER: 50'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8934,6 +8937,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   <maxHealth>k__BackingField: 100
   healthBarTemplate: {fileID: 5173252961103699624, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
+  healthBarHeight: 1
+  healthBarScale: 2
+  invulnerable: 0
 --- !u!208 &2142010180
 NavMeshObstacle:
   m_ObjectHideFlags: 0

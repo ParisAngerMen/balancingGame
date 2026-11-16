@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Projectile : MonoBehaviour
@@ -11,6 +12,33 @@ public class Projectile : MonoBehaviour
     private int ownerLayer;
     private Vector3 direction;
     private bool hasHit;
+
+    // Every projectile currently in the scene
+    private static readonly List<Projectile> activeProjectiles = new List<Projectile>();
+
+    private void OnEnable()
+    {
+        activeProjectiles.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        activeProjectiles.Remove(this);
+    }
+
+    /// <summary>
+    /// Removes every projectile in flight (used by the matchup test between fights).
+    /// </summary>
+    public static void DestroyAll()
+    {
+        foreach (Projectile projectile in activeProjectiles.ToArray())
+        {
+            if (projectile != null)
+            {
+                Destroy(projectile.gameObject);
+            }
+        }
+    }
     private float spawnTime;
 
     public void Init(float dmg, int layer, Vector3 dir)

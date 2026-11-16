@@ -570,7 +570,7 @@ MonoBehaviour:
   damage: 6
   range: 3
   cooldown: 1
-  lootPoints: 65
+  lootPoints: 24
   cost: 75
   numberOfUnits: 1
   visionRange: 10

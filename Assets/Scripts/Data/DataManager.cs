@@ -33,11 +33,17 @@ public class ExcelManager : MonoBehaviour
     private static readonly string[] columnHeaders =
         { "maxhp", "damage", "range", "cooldown", "loot", "cost", "speed", "number of units" };
 
+    /// <summary>
+    /// True once the Sheet has been applied, or the download has failed or been skipped.
+    /// </summary>
+    public bool Finished { get; private set; }
+
     void Start()
     {
         if (string.IsNullOrWhiteSpace(csvUrl))
         {
             Debug.LogWarning("Sheet sync: the CSV URL is empty, unit stats will not be downloaded");
+            Finished = true;
             return;
         }
 
@@ -65,6 +71,8 @@ public class ExcelManager : MonoBehaviour
                 ParseAndAssignValues(www.downloadHandler.text);
             }
         }
+
+        Finished = true;
     }
 
     /// <summary>

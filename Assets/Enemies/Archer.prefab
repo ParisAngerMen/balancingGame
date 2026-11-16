@@ -379,10 +379,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 875543f989b3c9e4c868d11025102f78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitStats
-  speed: 5
+  speed: 4
   health: 10
   damage: 2
-  range: 24
+  range: 12
   cooldown: 1
 --- !u!114 &2382914264945682958
 MonoBehaviour:
@@ -397,14 +397,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   enemyBase: {fileID: 0}
-  speed: 5
+  speed: 4
   invunerableSeconds: 0
   <maxHealth>k__BackingField: 10
   damage: 2
-  range: 24
+  range: 12
   cooldown: 1
-  lootPoints: 40
-  cost: 75
+  lootPoints: 24
+  cost: 50
   numberOfUnits: 1
   visionRange: 30
   attackTimer: 0

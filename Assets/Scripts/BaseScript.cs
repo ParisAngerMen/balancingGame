@@ -18,6 +18,9 @@ public class BaseScript : MonoBehaviour, IDamageable
     private Slider healthBar;
     private bool isDead;
 
+    // Set by the matchup test so stray hits cannot end the game during a test run
+    [HideInInspector] public bool invulnerable;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
@@ -62,7 +65,7 @@ public class BaseScript : MonoBehaviour, IDamageable
 
     public void TakeDamage(float damage)
     {
-        if (isDead)
+        if (isDead || invulnerable)
         {
             return;
         }
