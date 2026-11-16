@@ -131,4 +131,40 @@ public class SpawnerScript : MonoBehaviour
             }
         }
     }
+
+    // Spawn areas are part of the level layout, so they are always drawn
+    private void OnDrawGizmos()
+    {
+        DrawSpawnZone(redSpawnZone, Color.red);
+        DrawSpawnZone(blueSpawnZone, Color.blue);
+    }
+
+    // Free space required around a spawn point, shown at the centre of each zone
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.white;
+
+        if (redSpawnZone != null)
+        {
+            Gizmos.DrawWireSphere(redSpawnZone.position, SpawnCheckRadius);
+        }
+
+        if (blueSpawnZone != null)
+        {
+            Gizmos.DrawWireSphere(blueSpawnZone.position, SpawnCheckRadius);
+        }
+    }
+
+    private static void DrawSpawnZone(Transform spawnZone, Color color)
+    {
+        if (spawnZone == null)
+        {
+            return;
+        }
+
+        // Square where units of this team can appear
+        Gizmos.color = color;
+        Gizmos.DrawWireCube(spawnZone.position, new Vector3(SpawnAreaHalfSize * 2f, 0.1f, SpawnAreaHalfSize * 2f));
+        Gizmos.DrawSphere(spawnZone.position, 0.3f);
+    }
 }

@@ -15,12 +15,21 @@ public class WizardController : EnemyController
         base.OnDrawGizmosSelected();
 
         // The state machine only exists while playing
-        if (StateMachine == null || enemyHit == null || StateMachine.CurrentEnemyState != AttackState)
+        bool isAttacking = StateMachine != null && enemyHit != null &&
+                           StateMachine.CurrentEnemyState == AttackState;
+
+        if (isAttacking)
         {
-            return;
+            // Area damaged by the next blast, centred on the target
+            Gizmos.color = Color.brown;
+            Gizmos.DrawWireSphere(enemyHit.transform.position, attackRadius);
         }
 
-        Gizmos.color = Color.brown;
-        Gizmos.DrawWireSphere(enemyHit.transform.position, attackRadius);
+        else
+        {
+            // Preview of the blast size at attack range in front of the wizard
+            Gizmos.color = new Color(0.65f, 0.16f, 0.16f, 0.4f);
+            Gizmos.DrawWireSphere(transform.position + transform.forward * range, attackRadius);
+        }
     }
 }

@@ -49,4 +49,25 @@ public class ArcherController : EnemyController
 
         arrow.Init(damage, gameObject.layer, direction);
     }
+
+    protected override void OnDrawGizmosSelected()
+    {
+        base.OnDrawGizmosSelected();
+
+        // Where arrows are created
+        Vector3 spawn = firePoint != null ? firePoint.position : transform.position + Vector3.up;
+
+        Gizmos.color = Color.white;
+        Gizmos.DrawWireSphere(spawn, 0.15f);
+
+        // Line of fire to the point the next arrow is aimed at
+        if (enemyHit != null)
+        {
+            Vector3 aimPoint = enemyHit.transform.position + Vector3.up;
+
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawLine(spawn, aimPoint);
+            Gizmos.DrawWireSphere(aimPoint, 0.25f);
+        }
+    }
 }

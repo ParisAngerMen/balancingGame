@@ -30,15 +30,15 @@ public class MouseBehaviour : MonoBehaviour
     [SerializeField] private TextMeshProUGUI ehptext;
     [SerializeField] private TextMeshProUGUI combatpowertext;
     [SerializeField] private TextMeshProUGUI relativepowertext;
+    [SerializeField] private TextMeshProUGUI speedtext;
+    [SerializeField] private TextMeshProUGUI timetofiretext;
+    [SerializeField] private TextMeshProUGUI numberofunitstext;
 
     private float attackpersec;
     private float dps;
     private float ehp;
     private float combatpower;
     private float relativepower;
-
-    // "Number of Units" column of the Sheet: the debug menu inspects a single unit
-    private const float NumberOfUnits = 1f;
 
     // Only one object is inspected at a time
     private Coroutine statsRoutine;
@@ -73,7 +73,10 @@ public class MouseBehaviour : MonoBehaviour
     {
         float unitDps = enemyController.damage * AttacksPerSecond(enemyController);
 
-        return enemyController.maxHealth * unitDps * NumberOfUnits * NumberOfUnits *
+        // Number of Units comes from the Sheet (1 until the Sheet has been loaded)
+        float units = enemyController.numberOfUnits;
+
+        return enemyController.maxHealth * unitDps * units * units *
                (1f + TimeToFire(enemyController) * enemyController.cooldown);
     }
 
@@ -153,6 +156,22 @@ public class MouseBehaviour : MonoBehaviour
         ehptext.text = "EHP: " + ehp;
         combatpowertext.text = "Combat Power: " + combatpower;
         relativepowertext.text = "Relative Power: " + relativepower + "%";
+
+        // Remaining columns of the Sheet
+        if (speedtext != null)
+        {
+            speedtext.text = "Speed: " + enemyController.Speed;
+        }
+
+        if (timetofiretext != null)
+        {
+            timetofiretext.text = "Time to Fire: " + Mathf.Round(TimeToFire(enemyController) * 100.0f) / 100.0f;
+        }
+
+        if (numberofunitstext != null)
+        {
+            numberofunitstext.text = "Number of Units: " + enemyController.numberOfUnits;
+        }
     }
 
     private IEnumerator GetActiveValues(EnemyController enemyController)

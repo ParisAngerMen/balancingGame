@@ -27,6 +27,8 @@ public class EnemyController : MonoBehaviour, IDamageable
     [SerializeField] public float cooldown;
     [SerializeField] public float lootPoints;
     [SerializeField] public float cost;
+    // "Number of Units" column of the Sheet, only used by the debug menu's Combat Power
+    public float numberOfUnits = 1f;
 
     [Header("Other Variables")]
     [SerializeField] private float visionRange;
@@ -66,7 +68,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     /// Overwrites the balance values of this unit (used to load them from the Google Sheet).
     /// </summary>
     public void ApplyStats(float newMaxHealth, float newDamage, float newRange, float newCooldown,
-        float newLootPoints, float newCost, float newSpeed)
+        float newLootPoints, float newCost, float newSpeed, float newNumberOfUnits)
     {
         maxHealth = newMaxHealth;
         damage = newDamage;
@@ -75,6 +77,7 @@ public class EnemyController : MonoBehaviour, IDamageable
         lootPoints = newLootPoints;
         cost = newCost;
         speed = newSpeed;
+        numberOfUnits = newNumberOfUnits;
     }
 
     public virtual void SetAttack()
@@ -321,18 +324,77 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     protected virtual void OnDrawGizmosSelected()
     {
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, visionRange);
+        Vector3 position = transform.position;
 
+        // Vision: the whole radius (faint) and the cone the unit actually sees
+        Gizmos.color = new Color(1f, 0.92f, 0.016f, 0.3f);
+        Gizmos.DrawWireSphere(position, visionRange);
+
+        Gizmos.color = Color.yellow;
+        DrawVisionCone(position);
+
+        // Attack range
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, range);
+        Gizmos.DrawWireSphere(position, range);
+
+        // Current target: red while it can be attacked, cyan while it is still out of range
+        if (enemyHit != null)
+        {
+            Vector3 targetPosition = enemyHit.transform.position;
+
+            Gizmos.color = IsTargetInRange(enemyHit) ? Color.red : Color.cyan;
+            Gizmos.DrawLine(position, targetPosition);
+            Gizmos.DrawWireSphere(targetPosition, 0.5f);
+        }
 
         // The agent is only available (and on the NavMesh) while playing
         if (Application.isPlaying && AgentIsReady())
         {
             Gizmos.color = Color.green;
             Gizmos.DrawWireCube(navMeshAgent.destination, Vector3.one);
-            Gizmos.DrawLine(transform.position, navMeshAgent.destination);
+            Gizmos.DrawLine(position, navMeshAgent.destination);
+        }
+    }
+
+    // Draws the horizontal slice of the vision cone (angleRange to each side of the facing direction)
+    private void DrawVisionCone(Vector3 origin)
+    {
+        const int segments = 32;
+
+        float halfAngle = Mathf.Clamp(angleRange, 0f, 180f);
+        Vector3 forward = transform.forward;
+        forward.y = 0f;
+
+        if (forward.sqrMagnitude < 0.0001f)
+        {
+            forward = Vector3.forward;
+        }
+
+        forward.Normalize();
+
+        // Facing direction
+        Gizmos.DrawLine(origin, origin + forward * visionRange);
+
+        Vector3 previous = origin + Quaternion.AngleAxis(-halfAngle, Vector3.up) * forward * visionRange;
+        bool isFullCircle = halfAngle >= 180f;
+
+        if (!isFullCircle)
+        {
+            Gizmos.DrawLine(origin, previous);
+        }
+
+        for (int i = 1; i <= segments; i++)
+        {
+            float angle = Mathf.Lerp(-halfAngle, halfAngle, i / (float)segments);
+            Vector3 next = origin + Quaternion.AngleAxis(angle, Vector3.up) * forward * visionRange;
+
+            Gizmos.DrawLine(previous, next);
+            previous = next;
+        }
+
+        if (!isFullCircle)
+        {
+            Gizmos.DrawLine(origin, previous);
         }
     }
 }

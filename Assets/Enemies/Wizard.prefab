@@ -109,8 +109,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 4.9, y: 0}
-  m_SizeDelta: {x: 10, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7860124462284385693
 CanvasRenderer:
@@ -415,9 +415,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitStats
   speed: 5
   health: 10
-  damage: 4
+  damage: 6
   range: 3
-  cooldown: 2
+  cooldown: 1
 --- !u!95 &-4077445722942244346
 Animator:
   serializedVersion: 7
@@ -567,11 +567,12 @@ MonoBehaviour:
   speed: 5
   invunerableSeconds: 0
   <maxHealth>k__BackingField: 10
-  damage: 4
+  damage: 6
   range: 3
-  cooldown: 2
+  cooldown: 1
   lootPoints: 65
-  cost: 125
+  cost: 75
+  numberOfUnits: 1
   visionRange: 10
   attackTimer: 0
   angleRange: 180
@@ -708,8 +709,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
-  m_AnchoredPosition: {x: -5, y: 0}
-  m_SizeDelta: {x: -20, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &4861357878209154352
 PrefabInstance:

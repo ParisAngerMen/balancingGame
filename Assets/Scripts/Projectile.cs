@@ -11,12 +11,14 @@ public class Projectile : MonoBehaviour
     private int ownerLayer;
     private Vector3 direction;
     private bool hasHit;
+    private float spawnTime;
 
     public void Init(float dmg, int layer, Vector3 dir)
     {
         damage = dmg;
         ownerLayer = layer;
         direction = dir.normalized;
+        spawnTime = Time.time;
         Destroy(gameObject, lifetime);
     }
 
@@ -92,5 +94,22 @@ public class Projectile : MonoBehaviour
         target.TakeDamage(damage);
         Destroy(gameObject);
         return true;
+    }
+
+    // Arrows are too short-lived to select, so their gizmo is always drawn
+    private void OnDrawGizmos()
+    {
+        if (direction == Vector3.zero)
+        {
+            return;
+        }
+
+        // Path the projectile can still travel before its lifetime runs out
+        float remainingTime = Mathf.Max(0f, lifetime - (Time.time - spawnTime));
+        Vector3 end = transform.position + direction * speed * remainingTime;
+
+        Gizmos.color = Color.magenta;
+        Gizmos.DrawLine(transform.position, end);
+        Gizmos.DrawWireSphere(end, 0.2f);
     }
 }
