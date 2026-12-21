@@ -3,13 +3,6 @@ using static UnityEngine.Input;
 
 public class SpawnerScript : MonoBehaviour
 {
-    // Half size of the square area around a spawn zone where units can appear
-    private const float SpawnAreaHalfSize = 10f;
-    // Free space required around a spawn point
-    private const float SpawnCheckRadius = 2f;
-    // Random positions tried before spawning anyway
-    private const int MaxSpawnAttempts = 30;
-
     public GameObject[] enemies;
 
     public Transform blueSpawnZone;
@@ -79,7 +72,7 @@ public class SpawnerScript : MonoBehaviour
             return;
         }
 
-        GameObject clone = Instantiate(enemy, CalculateSpawnPoint(spawnZone), Quaternion.identity);
+        GameObject clone = Instantiate(enemy, spawnZone.position, Quaternion.identity);
         clone.name = enemy.name;
 
         // The team is set on the spawned copy, never on the prefab asset itself.
@@ -90,30 +83,6 @@ public class SpawnerScript : MonoBehaviour
         {
             enemyController.enemyMask = isRed ? blueMask : redMask;
         }
-    }
-
-    private Vector3 CalculateSpawnPoint(Transform spawnZone)
-    {
-        Vector3 center = spawnZone.position;
-        Vector3 candidate = center;
-        int occupiedMask = blueMask | redMask;
-
-        // Bounded number of tries: a crowded zone can no longer freeze or crash the game
-        for (int attempt = 0; attempt < MaxSpawnAttempts; attempt++)
-        {
-            candidate = new Vector3(
-                Random.Range(center.x - SpawnAreaHalfSize, center.x + SpawnAreaHalfSize),
-                center.y,
-                Random.Range(center.z - SpawnAreaHalfSize, center.z + SpawnAreaHalfSize));
-
-            // Free when no unit or base overlaps the spot
-            if (!Physics.CheckSphere(candidate, SpawnCheckRadius, occupiedMask, QueryTriggerInteraction.Collide))
-            {
-                return candidate;
-            }
-        }
-
-        return candidate;
     }
 
     void SpawnRedEnemies()
@@ -135,36 +104,15 @@ public class SpawnerScript : MonoBehaviour
     // Spawn areas are part of the level layout, so they are always drawn
     private void OnDrawGizmos()
     {
-        DrawSpawnZone(redSpawnZone, Color.red);
-        DrawSpawnZone(blueSpawnZone, Color.blue);
+        DrawSpawnPoint(blueSpawnZone, Color.blue);
+        DrawSpawnPoint(redSpawnZone, Color.red);
     }
 
-    // Free space required around a spawn point, shown at the centre of each zone
-    private void OnDrawGizmosSelected()
+    private static void DrawSpawnPoint(Transform point, Color color)
     {
-        Gizmos.color = Color.white;
+        if (point == null) return;
 
-        if (redSpawnZone != null)
-        {
-            Gizmos.DrawWireSphere(redSpawnZone.position, SpawnCheckRadius);
-        }
-
-        if (blueSpawnZone != null)
-        {
-            Gizmos.DrawWireSphere(blueSpawnZone.position, SpawnCheckRadius);
-        }
-    }
-
-    private static void DrawSpawnZone(Transform spawnZone, Color color)
-    {
-        if (spawnZone == null)
-        {
-            return;
-        }
-
-        // Square where units of this team can appear
         Gizmos.color = color;
-        Gizmos.DrawWireCube(spawnZone.position, new Vector3(SpawnAreaHalfSize * 2f, 0.1f, SpawnAreaHalfSize * 2f));
-        Gizmos.DrawSphere(spawnZone.position, 0.3f);
+        Gizmos.DrawSphere(point.position, 0.3f);
     }
 }
