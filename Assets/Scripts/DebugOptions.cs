@@ -13,6 +13,7 @@ public class DebugOptions : MonoBehaviour
     private void Awake()
     {
         mouseBehaviour = GetComponent<MouseBehaviour>();
+        Time.timeScale = 0f;
     }
 
     public void EnableSpawning()
@@ -37,6 +38,7 @@ public class DebugOptions : MonoBehaviour
         redCanvas.SetActive(!spawner.enableAutoSpawn);
     }
 
+
     public void OnPause()
     {
         Debug.Log("Click pause");
@@ -50,11 +52,13 @@ public class DebugOptions : MonoBehaviour
             Debug.Log("Pause game");
         }
 
+        /*
         else
         {
             Time.timeScale = 1;
             Debug.Log("Unpause game");
         }
+        */
     }
 
     private void OnDestroy()

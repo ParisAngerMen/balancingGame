@@ -46,6 +46,7 @@ public class SpawnerScript : MonoBehaviour
         {
             SpawnRedEnemies();
         }
+
     }
 
     private void SpawnByIndex(int index, bool isRed)
@@ -114,5 +115,10 @@ public class SpawnerScript : MonoBehaviour
 
         Gizmos.color = color;
         Gizmos.DrawSphere(point.position, 0.3f);
+    }
+
+    public void StartGame()
+    {
+        Time.timeScale = 1f;
     }
 }
