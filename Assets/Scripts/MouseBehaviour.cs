@@ -137,6 +137,13 @@ public class MouseBehaviour : MonoBehaviour
     {
         maxhealth.text = "Max Health: " + enemyController.maxHealth;
         damage.text = "Damage: " + enemyController.damage;
+
+        // Units with a damage range also show its limits
+        if (enemyController.maxDamage > enemyController.minDamage)
+        {
+            damage.text += " (" + enemyController.minDamage + "-" + enemyController.maxDamage + ")";
+        }
+
         range.text = "Range: " + enemyController.range;
         cooldown.text = "Cooldown: " + enemyController.cooldown;
         lootPoints.text = "Loot Points: " + enemyController.lootPoints;

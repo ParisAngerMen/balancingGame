@@ -33,6 +33,10 @@ public class ExcelManager : MonoBehaviour
     private static readonly string[] columnHeaders =
         { "maxhp", "damage", "range", "cooldown", "loot", "cost", "speed", "number of units" };
 
+    // Optional cells: a unit that leaves them empty always deals its average damage
+    private const string MinDamageHeader = "min damage";
+    private const string MaxDamageHeader = "max damage";
+
     /// <summary>
     /// True once the Sheet has been applied, or the download has failed or been skipped.
     /// </summary>
@@ -141,6 +145,9 @@ public class ExcelManager : MonoBehaviour
             }
         }
 
+        int minDamageColumn = FindColumn(rows[headerRow], MinDamageHeader);
+        int maxDamageColumn = FindColumn(rows[headerRow], MaxDamageHeader);
+
         List<GameObject> units = CollectUnits();
         TMP_Text[] labels = Resources.FindObjectsOfTypeAll<TMP_Text>();
         int updated = 0;
@@ -170,7 +177,20 @@ public class ExcelManager : MonoBehaviour
                 continue;
             }
 
-            if (AssignToObject(units, labels, unitName, values))
+            // values[1] is the average damage
+            float minDamage = values[1];
+            float maxDamage = values[1];
+
+            if (minDamageColumn >= 0 && maxDamageColumn >= 0 &&
+                minDamageColumn < row.Count && maxDamageColumn < row.Count &&
+                TryParseNumber(row[minDamageColumn], out float sheetMin) &&
+                TryParseNumber(row[maxDamageColumn], out float sheetMax))
+            {
+                minDamage = Mathf.Min(sheetMin, sheetMax);
+                maxDamage = Mathf.Max(sheetMin, sheetMax);
+            }
+
+            if (AssignToObject(units, labels, unitName, values, minDamage, maxDamage))
             {
                 updated++;
             }
@@ -198,7 +218,8 @@ public class ExcelManager : MonoBehaviour
     }
 
     // values: MaxHP, Damage, Range, Cooldown, Loot Points, Cost, Speed, Number of Units (same order as columnHeaders)
-    bool AssignToObject(List<GameObject> units, TMP_Text[] labels, string unitName, float[] values)
+    bool AssignToObject(List<GameObject> units, TMP_Text[] labels, string unitName, float[] values,
+        float minDamage, float maxDamage)
     {
         // The name in the Sheet must match the name of the prefab (e.g. "Melee", "Tank", "Archer", "Wizard")
         GameObject target = units.Find(unit => string.Equals(unit.name, unitName, StringComparison.OrdinalIgnoreCase));
@@ -212,7 +233,7 @@ public class ExcelManager : MonoBehaviour
         float health = values[0], damage = values[1], range = values[2], cooldown = values[3];
         float lootPoints = values[4], cost = values[5], speed = values[6], numberOfUnits = values[7];
 
-        controller.ApplyStats(health, damage, range, cooldown, lootPoints, cost, speed, numberOfUnits);
+        controller.ApplyStats(health, damage, minDamage, maxDamage, range, cooldown, lootPoints, cost, speed, numberOfUnits);
 
         if (target.TryGetComponent(out UnitStats stats))
         {
@@ -235,7 +256,7 @@ public class ExcelManager : MonoBehaviour
         UnityEditor.EditorUtility.SetDirty(target);
 #endif
 
-        Debug.Log($"[Success] {target.name} updated -> Health: {health}, Damage: {damage}, Range: {range}, " +
+        Debug.Log($"[Success] {target.name} updated -> Health: {health}, Damage: {damage} ({minDamage} - {maxDamage}), Range: {range}, " +
                   $"Cooldown: {cooldown}, Loot Points: {lootPoints}, Cost: {cost}, Speed: {speed}, Number of Units: {numberOfUnits}");
         return true;
     }

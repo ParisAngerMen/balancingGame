@@ -13,7 +13,6 @@ public class DebugOptions : MonoBehaviour
     private void Awake()
     {
         mouseBehaviour = GetComponent<MouseBehaviour>();
-        Time.timeScale = 0f;
     }
 
     public void EnableSpawning()
@@ -51,14 +50,12 @@ public class DebugOptions : MonoBehaviour
             Time.timeScale = 0;
             Debug.Log("Pause game");
         }
-
-        /*
+  
         else
         {
             Time.timeScale = 1;
             Debug.Log("Unpause game");
         }
-        */
     }
 
     private void OnDestroy()

@@ -20,9 +20,13 @@ public class EnemyController : MonoBehaviour, IDamageable
     private float invunerableTimer;
     private bool canBeDamaged = true;
     private bool isDead;
+    // Damage received this frame, applied in LateUpdate
+    private float pendingDamage;
     [field: SerializeField] public float maxHealth { get; set; }
     public float currentHealth { get; set; }
     [SerializeField] public float damage;
+    [SerializeField] public float maxDamage;
+    [SerializeField] public float minDamage;
     [SerializeField] public float range;
     [SerializeField] public float cooldown;
     [SerializeField] public float lootPoints;
@@ -67,11 +71,14 @@ public class EnemyController : MonoBehaviour, IDamageable
     /// <summary>
     /// Overwrites the balance values of this unit (used to load them from the Google Sheet).
     /// </summary>
-    public void ApplyStats(float newMaxHealth, float newDamage, float newRange, float newCooldown,
+    public void ApplyStats(float newMaxHealth, float newDamage, float newMinDamage, float newMaxDamage, float newRange, float newCooldown,
         float newLootPoints, float newCost, float newSpeed, float newNumberOfUnits)
     {
         maxHealth = newMaxHealth;
+        // Average damage (used by the debug menu's DPS and Combat Power)
         damage = newDamage;
+        minDamage = newMinDamage;
+        maxDamage = newMaxDamage;
         range = newRange;
         cooldown = newCooldown;
         lootPoints = newLootPoints;
@@ -152,6 +159,29 @@ public class EnemyController : MonoBehaviour, IDamageable
         }
     }
 
+    // Every unit attacks in Update and all damage is applied afterwards, so two units that
+    // hit each other on the same frame both land their hit, whichever was spawned first
+    private void LateUpdate()
+    {
+        if (isDead || pendingDamage <= 0f)
+        {
+            return;
+        }
+
+        currentHealth -= pendingDamage;
+        pendingDamage = 0f;
+
+        if (healthBar != null)
+        {
+            healthBar.value = currentHealth;
+        }
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
     public void TakeDamage(float damage)
     {
         if (isDead || !canBeDamaged)
@@ -159,7 +189,7 @@ public class EnemyController : MonoBehaviour, IDamageable
             return;
         }
 
-        currentHealth -= damage;
+        pendingDamage += damage;
 
         // With no invulnerability time configured every hit counts,
         // even several hits landing on the same frame
@@ -167,11 +197,6 @@ public class EnemyController : MonoBehaviour, IDamageable
         {
             canBeDamaged = false;
             invunerableTimer = 0f;
-        }
-
-        if (healthBar != null)
-        {
-            healthBar.value = currentHealth;
         }
 
         if (hitEffectPrefab != null)
@@ -183,11 +208,6 @@ public class EnemyController : MonoBehaviour, IDamageable
         if (hurtSound != null && audioSource != null)
         {
             audioSource.PlayOneShot(hurtSound);
-        }
-
-        if (currentHealth <= 0)
-        {
-            Die();
         }
     }
 

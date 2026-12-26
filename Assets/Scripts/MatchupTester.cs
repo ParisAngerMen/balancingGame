@@ -21,6 +21,16 @@ public class MatchupTester : MonoBehaviour
     // Times every matchup is repeated (the teams swap ends on every repetition)
     public int repetitions = 3;
 
+    [Header("Single matchup (runs only this fight when enabled)")]
+    public bool singleMatchup = false;
+    public GameObject singleUnitA;
+    public int singleCountA = 2;
+    public GameObject singleUnitB;
+    public int singleCountB = 1;
+    public int singleRepetitions = 100;
+    // Kept apart from the full test so its results are not overwritten
+    public string singleResultsFile = "TestResults/single_matchup_results.csv";
+
     [Header("Fight setup")]
     // Distance between the two sides when they spawn (keep it above the longest vision range)
     public float startDistance = 32f;
@@ -47,6 +57,9 @@ public class MatchupTester : MonoBehaviour
     private readonly CultureInfo csvCulture = CultureInfo.InvariantCulture;
     private string status = "Matchup test: waiting to start";
     private string resultsPath;
+
+    // Wins per result ("Melee", "Tank", "Draw", "Timeout"), shown while a single matchup runs
+    private readonly Dictionary<string, int> winCounts = new Dictionary<string, int>();
 
     private Vector3 redStart;
     private Vector3 blueStart;
@@ -78,7 +91,20 @@ public class MatchupTester : MonoBehaviour
             yield break;
         }
 
+        if (singleMatchup && (singleUnitA == null || singleUnitB == null))
+        {
+            status = "Matchup test: assign both units of the single matchup";
+            Debug.LogError(status);
+            yield break;
+        }
+
         PrepareResultsFile();
+
+        if (singleMatchup)
+        {
+            yield return RunSingleMatchup();
+            yield break;
+        }
 
         int pairs = units.Length * (units.Length - 1) / 2;
         int total = pairs * maxUnitsPerSide * maxUnitsPerSide * repetitions;
@@ -111,6 +137,37 @@ public class MatchupTester : MonoBehaviour
         Time.timeScale = 1f;
         status = "Matchup test finished: " + done + " fights. Results in " + resultsFile;
         Debug.Log(status + " (" + resultsPath + ")");
+    }
+
+    // Repeats one matchup many times to measure its win rate
+    private IEnumerator RunSingleMatchup()
+    {
+        string matchup = singleCountA + " " + singleUnitA.name + " vs " + singleCountB + " " + singleUnitB.name;
+
+        winCounts.Clear();
+        Time.timeScale = gameSpeed;
+
+        for (int run = 1; run <= singleRepetitions; run++)
+        {
+            status = matchup + ": fight " + run + " / " + singleRepetitions + WinSummary();
+            yield return RunFight(singleUnitA, singleCountA, singleUnitB, singleCountB, run);
+        }
+
+        Time.timeScale = 1f;
+        status = matchup + " finished" + WinSummary();
+        Debug.Log(status + " (" + resultsPath + ")");
+    }
+
+    private string WinSummary()
+    {
+        string summary = "";
+
+        foreach (KeyValuePair<string, int> result in winCounts)
+        {
+            summary += " | " + result.Key + " " + result.Value;
+        }
+
+        return summary;
     }
 
     // Finds the bases, makes them immune to stray hits and works out where each team spawns
@@ -166,20 +223,21 @@ public class MatchupTester : MonoBehaviour
     private void PrepareResultsFile()
     {
         string projectFolder = Directory.GetParent(Application.dataPath).FullName;
-        resultsPath = Path.Combine(projectFolder, resultsFile);
+        resultsPath = Path.Combine(projectFolder, singleMatchup ? singleResultsFile : resultsFile);
         Directory.CreateDirectory(Path.GetDirectoryName(resultsPath));
 
         var header = new List<string>();
 
         // The stats used in this run, so the results can be compared with the Sheet
-        header.Add("# Unit,MaxHP,Damage,Range,Cooldown,Speed");
+        header.Add("# Unit,MaxHP,Damage,Range,Cooldown,Speed,MinDamage,MaxDamage");
 
         foreach (GameObject unit in units)
         {
             if (unit != null && unit.TryGetComponent(out EnemyController stats))
             {
                 header.Add("# " + string.Join(",", unit.name, Number(stats.maxHealth), Number(stats.damage),
-                    Number(stats.range), Number(stats.cooldown), Number(stats.Speed)));
+                    Number(stats.range), Number(stats.cooldown), Number(stats.Speed),
+                    Number(stats.minDamage), Number(stats.maxDamage)));
             }
         }
 
@@ -192,8 +250,16 @@ public class MatchupTester : MonoBehaviour
         // The teams swap ends on every repetition so neither side of the map is favoured
         bool sideAIsRed = run % 2 == 1;
 
-        List<EnemyController> sideA = SpawnSide(unitA, countA, sideAIsRed);
+        // The side that spawns first acts first in every frame, so that also alternates (every two runs)
+        bool sideAFirst = (run - 1) / 2 % 2 == 0;
+
+        List<EnemyController> sideA = sideAFirst ? SpawnSide(unitA, countA, sideAIsRed) : null;
         List<EnemyController> sideB = SpawnSide(unitB, countB, !sideAIsRed);
+
+        if (sideA == null)
+        {
+            sideA = SpawnSide(unitA, countA, sideAIsRed);
+        }
 
         float startTime = Time.time;
         bool timedOut = false;
@@ -264,6 +330,9 @@ public class MatchupTester : MonoBehaviour
 
             healthPercent = healthAtStart > 0f ? 100f * healthLeft / healthAtStart : 0f;
         }
+
+        winCounts.TryGetValue(winner, out int previousWins);
+        winCounts[winner] = previousWins + 1;
 
         File.AppendAllText(resultsPath, string.Join(",",
             unitA.name, countA.ToString(csvCulture), unitB.name, countB.ToString(csvCulture),
