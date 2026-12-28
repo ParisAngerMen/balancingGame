@@ -8213,13 +8213,18 @@ MonoBehaviour:
   - {fileID: 5441500299126889127, guid: 6bd90d249bb6d0f45b7f383617a68532, type: 3}
   maxUnitsPerSide: 4
   repetitions: 3
-  singleMatchup: 1
-  singleUnitA: {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
-  singleCountA: 2
-  singleUnitB: {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
-  singleCountB: 1
-  singleRepetitions: 100
-  singleResultsFile: TestResults/single_matchup_results.csv
+  onlySelectedMatchups: 1
+  selectedMatchups:
+  - unitA: {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
+    countA: 2
+    unitB: {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
+    countB: 1
+  - unitA: {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
+    countA: 4
+    unitB: {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
+    countB: 2
+  selectedRepetitions: 100
+  selectedResultsFile: TestResults/selected_matchups_results.csv
   startDistance: 32
   unitSpacing: 2
   gameSpeed: 3

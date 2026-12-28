@@ -319,10 +319,10 @@ MonoBehaviour:
   enemyBase: {fileID: 0}
   speed: 4
   invunerableSeconds: 0
-  <maxHealth>k__BackingField: 17
-  damage: 5
-  maxDamage: 8
-  minDamage: 2
+  <maxHealth>k__BackingField: 20
+  damage: 4
+  maxDamage: 4
+  minDamage: 4
   range: 4
   cooldown: 1
   lootPoints: 30
@@ -376,8 +376,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UnitStats
   speed: 4
-  health: 17
-  damage: 5
+  health: 20
+  damage: 4
   range: 4
   cooldown: 1
 --- !u!95 &-3847835039419856886

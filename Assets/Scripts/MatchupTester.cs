@@ -12,6 +12,15 @@ using UnityEngine.AI;
 /// </summary>
 public class MatchupTester : MonoBehaviour
 {
+    [System.Serializable]
+    public class SelectedMatchup
+    {
+        public GameObject unitA;
+        public int countA = 1;
+        public GameObject unitB;
+        public int countB = 1;
+    }
+
     [Header("Units to test (prefabs)")]
     public GameObject[] units;
 
@@ -21,15 +30,13 @@ public class MatchupTester : MonoBehaviour
     // Times every matchup is repeated (the teams swap ends on every repetition)
     public int repetitions = 3;
 
-    [Header("Single matchup (runs only this fight when enabled)")]
-    public bool singleMatchup = false;
-    public GameObject singleUnitA;
-    public int singleCountA = 2;
-    public GameObject singleUnitB;
-    public int singleCountB = 1;
-    public int singleRepetitions = 100;
+    [Header("Selected matchups (runs only these fights when enabled)")]
+    public bool onlySelectedMatchups = false;
+    public SelectedMatchup[] selectedMatchups;
+    // Times each selected matchup is fought
+    public int selectedRepetitions = 100;
     // Kept apart from the full test so its results are not overwritten
-    public string singleResultsFile = "TestResults/single_matchup_results.csv";
+    public string selectedResultsFile = "TestResults/selected_matchups_results.csv";
 
     [Header("Fight setup")]
     // Distance between the two sides when they spawn (keep it above the longest vision range)
@@ -58,7 +65,7 @@ public class MatchupTester : MonoBehaviour
     private string status = "Matchup test: waiting to start";
     private string resultsPath;
 
-    // Wins per result ("Melee", "Tank", "Draw", "Timeout"), shown while a single matchup runs
+    // Wins per result ("Melee", "Tank", "Draw", "Timeout"), shown while a selected matchup runs
     private readonly Dictionary<string, int> winCounts = new Dictionary<string, int>();
 
     private Vector3 redStart;
@@ -91,18 +98,18 @@ public class MatchupTester : MonoBehaviour
             yield break;
         }
 
-        if (singleMatchup && (singleUnitA == null || singleUnitB == null))
+        if (onlySelectedMatchups && !SelectedMatchupsAreValid())
         {
-            status = "Matchup test: assign both units of the single matchup";
+            status = "Matchup test: every selected matchup needs two units";
             Debug.LogError(status);
             yield break;
         }
 
         PrepareResultsFile();
 
-        if (singleMatchup)
+        if (onlySelectedMatchups)
         {
-            yield return RunSingleMatchup();
+            yield return RunSelectedMatchups();
             yield break;
         }
 
@@ -139,23 +146,48 @@ public class MatchupTester : MonoBehaviour
         Debug.Log(status + " (" + resultsPath + ")");
     }
 
-    // Repeats one matchup many times to measure its win rate
-    private IEnumerator RunSingleMatchup()
+    private bool SelectedMatchupsAreValid()
     {
-        string matchup = singleCountA + " " + singleUnitA.name + " vs " + singleCountB + " " + singleUnitB.name;
+        if (selectedMatchups == null || selectedMatchups.Length == 0)
+        {
+            return false;
+        }
 
-        winCounts.Clear();
+        foreach (SelectedMatchup matchup in selectedMatchups)
+        {
+            if (matchup.unitA == null || matchup.unitB == null)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Repeats each selected matchup many times to measure its win rate
+    private IEnumerator RunSelectedMatchups()
+    {
+        string finished = "";
         Time.timeScale = gameSpeed;
 
-        for (int run = 1; run <= singleRepetitions; run++)
+        foreach (SelectedMatchup matchup in selectedMatchups)
         {
-            status = matchup + ": fight " + run + " / " + singleRepetitions + WinSummary();
-            yield return RunFight(singleUnitA, singleCountA, singleUnitB, singleCountB, run);
+            string title = matchup.countA + " " + matchup.unitA.name + " vs " + matchup.countB + " " + matchup.unitB.name;
+            winCounts.Clear();
+
+            for (int run = 1; run <= selectedRepetitions; run++)
+            {
+                status = title + ": fight " + run + " / " + selectedRepetitions + WinSummary();
+                yield return RunFight(matchup.unitA, matchup.countA, matchup.unitB, matchup.countB, run);
+            }
+
+            Debug.Log(title + WinSummary());
+            finished += "\n" + title + WinSummary();
         }
 
         Time.timeScale = 1f;
-        status = matchup + " finished" + WinSummary();
-        Debug.Log(status + " (" + resultsPath + ")");
+        status = "Matchup test finished" + finished;
+        Debug.Log(status + "\n" + resultsPath);
     }
 
     private string WinSummary()
@@ -223,7 +255,7 @@ public class MatchupTester : MonoBehaviour
     private void PrepareResultsFile()
     {
         string projectFolder = Directory.GetParent(Application.dataPath).FullName;
-        resultsPath = Path.Combine(projectFolder, singleMatchup ? singleResultsFile : resultsFile);
+        resultsPath = Path.Combine(projectFolder, onlySelectedMatchups ? selectedResultsFile : resultsFile);
         Directory.CreateDirectory(Path.GetDirectoryName(resultsPath));
 
         var header = new List<string>();
@@ -412,6 +444,6 @@ public class MatchupTester : MonoBehaviour
     // Progress shown at the top of the Game view
     private void OnGUI()
     {
-        GUI.Box(new Rect(Screen.width * 0.5f - 300f, 10f, 600f, 26f), status);
+        GUI.Box(new Rect(Screen.width * 0.5f - 300f, 10f, 600f, 10f + 16f * status.Split('\n').Length), status);
     }
 }
