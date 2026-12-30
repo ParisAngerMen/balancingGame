@@ -3442,14 +3442,15 @@ MonoBehaviour:
   - {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
   - {fileID: 5441500299126889127, guid: ffb22c06d0c22914db44317bfc4e3f58, type: 3}
   - {fileID: 5441500299126889127, guid: 6bd90d249bb6d0f45b7f383617a68532, type: 3}
-  blueSpawnZone: {fileID: 1017333090}
-  redSpawnZone: {fileID: 977434918}
-  red: {fileID: 2100000, guid: ac920a1e5dee4cd4089f38664556f581, type: 2}
-  blue: {fileID: 2100000, guid: d2930f92d40ae764ea6f20947856271b, type: 2}
+  blueArea: {fileID: 0}
+  redArea: {fileID: 0}
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  minSpacing: 1
   canSpawn: 0
   enableAutoSpawn: 0
   timeToSpawn: 2
-  spawnTimer: 0
 --- !u!1 &914719304
 GameObject:
   m_ObjectHideFlags: 0
@@ -8212,8 +8213,8 @@ MonoBehaviour:
   - {fileID: 5441500299126889127, guid: ffb22c06d0c22914db44317bfc4e3f58, type: 3}
   - {fileID: 5441500299126889127, guid: 6bd90d249bb6d0f45b7f383617a68532, type: 3}
   maxUnitsPerSide: 4
-  repetitions: 3
-  onlySelectedMatchups: 1
+  repetitions: 4
+  onlySelectedMatchups: 0
   selectedMatchups:
   - unitA: {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
     countA: 2
@@ -8227,11 +8228,11 @@ MonoBehaviour:
   selectedResultsFile: TestResults/selected_matchups_results.csv
   startDistance: 32
   unitSpacing: 2
-  gameSpeed: 3
+  gameSpeed: 10
   fightTimeLimit: 90
   sheetSync: {fileID: 99048907}
   syncWaitLimit: 15
-  resultsFile: TestResults/matchup_results.csv
+  resultsFile: TestResults/all_matchups_results.csv
 --- !u!1001 &1994262854
 PrefabInstance:
   m_ObjectHideFlags: 0

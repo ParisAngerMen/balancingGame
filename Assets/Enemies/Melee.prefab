@@ -395,14 +395,14 @@ MonoBehaviour:
   speed: 5
   invunerableSeconds: 0
   <maxHealth>k__BackingField: 10
-  damage: 3
-  maxDamage: 4
+  damage: 2.25
+  maxDamage: 2.5
   minDamage: 2
   range: 4
   cooldown: 1
   lootPoints: 15
   cost: 25
-  numberOfUnits: 2
+  numberOfUnits: 1
   visionRange: 10
   attackTimer: 0
   angleRange: 180
@@ -452,7 +452,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitStats
   speed: 5
   health: 10
-  damage: 3
+  damage: 2.25
   range: 4
   cooldown: 1
 --- !u!95 &-4077445722942244346
