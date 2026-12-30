@@ -8210,20 +8210,18 @@ MonoBehaviour:
   units:
   - {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
   - {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
-  - {fileID: 5441500299126889127, guid: ffb22c06d0c22914db44317bfc4e3f58, type: 3}
-  - {fileID: 5441500299126889127, guid: 6bd90d249bb6d0f45b7f383617a68532, type: 3}
   maxUnitsPerSide: 4
-  repetitions: 4
-  onlySelectedMatchups: 0
+  repetitions: 10
+  onlySelectedMatchups: 1
   selectedMatchups:
-  - unitA: {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
-    countA: 2
-    unitB: {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
-    countB: 1
   - unitA: {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
     countA: 4
     unitB: {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
     countB: 2
+  - unitA: {fileID: 5441500299126889127, guid: 526abecb67e608340b414e6ce76c5b67, type: 3}
+    countA: 2
+    unitB: {fileID: 5441500299126889127, guid: 93842ffab8907d5429143731a9616923, type: 3}
+    countB: 1
   selectedRepetitions: 100
   selectedResultsFile: TestResults/selected_matchups_results.csv
   startDistance: 32
