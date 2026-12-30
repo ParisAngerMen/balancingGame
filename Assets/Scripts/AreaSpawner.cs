@@ -7,7 +7,7 @@ public class AreaSpawner : MonoBehaviour
 
     private BoxCollider box;
 
-    // Se ejecuta al añadir el componente en el editor
+    // Runs when the component is added in the editor
     private void Reset()
     {
         BoxCollider col = GetComponent<BoxCollider>();
@@ -20,7 +20,7 @@ public class AreaSpawner : MonoBehaviour
         box = GetComponent<BoxCollider>();
     }
 
-    // Comprueba si el punto está dentro del área (ignora la altura)
+    // Checks whether the point is inside the area (ignores height)
     public bool Contains(Vector3 worldPoint)
     {
         Vector3 local = transform.InverseTransformPoint(worldPoint) - box.center;
@@ -29,7 +29,7 @@ public class AreaSpawner : MonoBehaviour
                Mathf.Abs(local.z) <= box.size.z * 0.5f;
     }
 
-    // Punto aleatorio dentro del área, a la altura de su centro
+    // Random point inside the area, at the height of its centre
     public Vector3 RandomPoint()
     {
         Vector3 offset = new Vector3(

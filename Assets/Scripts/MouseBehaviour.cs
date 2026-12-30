@@ -33,6 +33,7 @@ public class MouseBehaviour : MonoBehaviour
     [SerializeField] private TextMeshProUGUI speedtext;
     [SerializeField] private TextMeshProUGUI timetofiretext;
     [SerializeField] private TextMeshProUGUI numberofunitstext;
+    [SerializeField] private TextMeshProUGUI targethittext;
 
     private float attackpersec;
     private float dps;
@@ -68,7 +69,7 @@ public class MouseBehaviour : MonoBehaviour
             : 0f;
     }
 
-    // Sheet: P = MaxHP * DPS * Number of Units^2 * (1 + Time to Fire * Cooldown)
+    // Sheet: P = MaxHP * Target Hit * DPS * Number of Units^2 * (1 + Time to Fire / Cooldown)
     private float CombatPower(EnemyController enemyController)
     {
         float unitDps = enemyController.damage * AttacksPerSecond(enemyController);
@@ -76,8 +77,9 @@ public class MouseBehaviour : MonoBehaviour
         // Number of Units comes from the Sheet (1 until the Sheet has been loaded)
         float units = enemyController.numberOfUnits;
 
-        return enemyController.maxHealth * unitDps * units * units *
-               (1f + TimeToFire(enemyController) * enemyController.cooldown);
+        // AttacksPerSecond is 1 / Cooldown
+        return enemyController.maxHealth * enemyController.targetHit * unitDps * units * units *
+               (1f + TimeToFire(enemyController) * AttacksPerSecond(enemyController));
     }
 
     public void OnClick()
@@ -178,6 +180,11 @@ public class MouseBehaviour : MonoBehaviour
         if (numberofunitstext != null)
         {
             numberofunitstext.text = "Number of Units: " + enemyController.numberOfUnits;
+        }
+
+        if (targethittext != null)
+        {
+            targethittext.text = "Target Hit: " + enemyController.targetHit;
         }
     }
 

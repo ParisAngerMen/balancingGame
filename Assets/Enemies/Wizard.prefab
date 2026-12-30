@@ -568,13 +568,14 @@ MonoBehaviour:
   invunerableSeconds: 0
   <maxHealth>k__BackingField: 10
   damage: 7.125
-  maxDamage: 2.75
-  minDamage: 2
+  maxDamage: 8.25
+  minDamage: 6
   range: 4
   cooldown: 1
   lootPoints: 24
-  cost: 125
+  cost: 75
   numberOfUnits: 1
+  targetHit: 4
   visionRange: 10
   attackTimer: 0
   angleRange: 180

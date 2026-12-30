@@ -33,6 +33,8 @@ public class EnemyController : MonoBehaviour, IDamageable
     [SerializeField] public float cost;
     // "Number of Units" column of the Sheet, only used by the debug menu's Combat Power
     public float numberOfUnits = 1f;
+    // "Target Hit" column of the Sheet, only used by the debug menu's Combat Power
+    public float targetHit = 1f;
 
     [Header("Other Variables")]
     [SerializeField] private float visionRange;
@@ -72,7 +74,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     /// Overwrites the balance values of this unit (used to load them from the Google Sheet).
     /// </summary>
     public void ApplyStats(float newMaxHealth, float newDamage, float newMinDamage, float newMaxDamage, float newRange, float newCooldown,
-        float newLootPoints, float newCost, float newSpeed, float newNumberOfUnits)
+        float newLootPoints, float newCost, float newSpeed, float newNumberOfUnits, float newTargetHit)
     {
         maxHealth = newMaxHealth;
         // Average damage (used by the debug menu's DPS and Combat Power)
@@ -85,6 +87,15 @@ public class EnemyController : MonoBehaviour, IDamageable
         cost = newCost;
         speed = newSpeed;
         numberOfUnits = newNumberOfUnits;
+        targetHit = newTargetHit;
+    }
+
+    /// <summary>
+    /// Damage of one hit: a random value between the minimum and the maximum damage.
+    /// </summary>
+    public float RollDamage()
+    {
+        return maxDamage > 0f ? Random.Range(minDamage, maxDamage) : damage;
     }
 
     public virtual void SetAttack()

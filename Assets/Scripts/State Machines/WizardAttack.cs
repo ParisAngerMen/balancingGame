@@ -27,7 +27,7 @@ public class WizardAttack : EnemyAttackState
             // Each unit is only damaged once per attack, even if it has several colliders
             if (damageable != null && damagedTargets.Add(damageable))
             {
-                damageable.TakeDamage(enemy.damage);
+                damageable.TakeDamage(enemy.RollDamage());
             }
         }
 

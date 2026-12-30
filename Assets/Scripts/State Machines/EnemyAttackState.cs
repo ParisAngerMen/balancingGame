@@ -118,7 +118,7 @@ public class EnemyAttackState : EnemyState
         }
 
         PlayAttackSound();
-        damageable.TakeDamage(Random.Range(enemy.minDamage, enemy.maxDamage));
+        damageable.TakeDamage(enemy.RollDamage());
     }
 
     protected void PlayAttackSound()

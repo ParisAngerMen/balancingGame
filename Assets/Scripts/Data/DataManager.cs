@@ -10,7 +10,7 @@ using UnityEngine.Networking;
 
 /// <summary>
 /// Downloads the unit table of the Google Sheet when the scene starts and applies
-/// its values (MaxHP, Damage, Range, Cooldown, Loot Points, Cost, Speed, Number of Units) to the unit
+/// its values (MaxHP, Damage, Range, Cooldown, Loot Points, Cost, Speed, Number of Units, Target Hit) to the unit
 /// prefabs, the shop prices and the price labels of the buy buttons.
 /// The Sheet must be shared as "Anyone with the link can view".
 /// </summary>
@@ -31,7 +31,7 @@ public class ExcelManager : MonoBehaviour
 
     // Columns of the unit table, identified by the start of their header text
     private static readonly string[] columnHeaders =
-        { "maxhp", "damage", "range", "cooldown", "loot", "cost", "speed", "number of units" };
+        { "maxhp", "damage", "range", "cooldown", "loot", "cost", "speed", "number of units", "target hit" };
 
     // Optional cells: a unit that leaves them empty always deals its average damage
     private const string MinDamageHeader = "min damage";
@@ -217,7 +217,7 @@ public class ExcelManager : MonoBehaviour
         return units;
     }
 
-    // values: MaxHP, Damage, Range, Cooldown, Loot Points, Cost, Speed, Number of Units (same order as columnHeaders)
+    // values: MaxHP, Damage, Range, Cooldown, Loot Points, Cost, Speed, Number of Units, Target Hit (same order as columnHeaders)
     bool AssignToObject(List<GameObject> units, TMP_Text[] labels, string unitName, float[] values,
         float minDamage, float maxDamage)
     {
@@ -231,9 +231,9 @@ public class ExcelManager : MonoBehaviour
         }
 
         float health = values[0], damage = values[1], range = values[2], cooldown = values[3];
-        float lootPoints = values[4], cost = values[5], speed = values[6], numberOfUnits = values[7];
+        float lootPoints = values[4], cost = values[5], speed = values[6], numberOfUnits = values[7], targetHit = values[8];
 
-        controller.ApplyStats(health, damage, minDamage, maxDamage, range, cooldown, lootPoints, cost, speed, numberOfUnits);
+        controller.ApplyStats(health, damage, minDamage, maxDamage, range, cooldown, lootPoints, cost, speed, numberOfUnits, targetHit);
 
         if (target.TryGetComponent(out UnitStats stats))
         {
@@ -257,7 +257,7 @@ public class ExcelManager : MonoBehaviour
 #endif
 
         Debug.Log($"[Success] {target.name} updated -> Health: {health}, Damage: {damage} ({minDamage} - {maxDamage}), Range: {range}, " +
-                  $"Cooldown: {cooldown}, Loot Points: {lootPoints}, Cost: {cost}, Speed: {speed}, Number of Units: {numberOfUnits}");
+                  $"Cooldown: {cooldown}, Loot Points: {lootPoints}, Cost: {cost}, Speed: {speed}, Number of Units: {numberOfUnits}, Target Hit: {targetHit}");
         return true;
     }
 

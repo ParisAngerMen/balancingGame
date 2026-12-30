@@ -406,8 +406,9 @@ MonoBehaviour:
   range: 16
   cooldown: 1
   lootPoints: 24
-  cost: 100
+  cost: 50
   numberOfUnits: 1
+  targetHit: 1
   visionRange: 30
   attackTimer: 0
   angleRange: 180

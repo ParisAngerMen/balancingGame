@@ -47,7 +47,7 @@ public class ArcherController : EnemyController
             return;
         }
 
-        arrow.Init(damage, gameObject.layer, direction);
+        arrow.Init(RollDamage(), gameObject.layer, direction);
     }
 
     protected override void OnDrawGizmosSelected()
